@@ -1,17 +1,17 @@
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:logging/logging.dart';
-import 'package:uuid/uuid.dart';
 
 import '../data/todo_repository.dart';
+import '../model/draggable_item.dart';
 import '../model/post_item.dart';
 import '../utils/result.dart';
 
 class HomeViewModel extends ChangeNotifier {
-  HomeViewModel({required ToDoRepository todoRepository})
+  HomeViewModel({required TodoRepository todoRepository})
     : toDoRepository = todoRepository;
 
   final _log = Logger('HomeViewModel');
-  final ToDoRepository toDoRepository;
+  final TodoRepository toDoRepository;
 
   List<PostItem> todoList = [];
   List<PostItem> onProgressList = [];
@@ -20,7 +20,7 @@ class HomeViewModel extends ChangeNotifier {
   Future<Result<List<PostItem>>> loadListByStatus({
     required TodoStatus status,
   }) async {
-    final result = await toDoRepository.getListByStatus(status);
+    final result = await toDoRepository.getListByStatus(status: status);
     switch (result) {
       case Ok():
         switch (status) {
@@ -54,17 +54,25 @@ class HomeViewModel extends ChangeNotifier {
       poster: poster,
       content: content,
       date: date,
-      id: Uuid().v4(),
     );
 
     late final Result<void> result;
     switch (status) {
       case TodoStatus.todo:
-        result = await toDoRepository.addItem(TodoStatus.todo, newItem);
+        result = await toDoRepository.addItem(
+          status: TodoStatus.todo,
+          item: newItem,
+        );
       case TodoStatus.onProgress:
-        result = await toDoRepository.addItem(TodoStatus.onProgress, newItem);
+        result = await toDoRepository.addItem(
+          status: TodoStatus.onProgress,
+          item: newItem,
+        );
       case TodoStatus.done:
-        result = await toDoRepository.addItem(TodoStatus.done, newItem);
+        result = await toDoRepository.addItem(
+          status: TodoStatus.done,
+          item: newItem,
+        );
     }
 
     switch (result) {
@@ -105,14 +113,20 @@ class HomeViewModel extends ChangeNotifier {
     late final Result<void> result;
     switch (status) {
       case TodoStatus.todo:
-        result = await toDoRepository.updateItem(TodoStatus.todo, newItem);
+        result = await toDoRepository.updateItem(
+          status: TodoStatus.todo,
+          item: newItem,
+        );
       case TodoStatus.onProgress:
         result = await toDoRepository.updateItem(
-          TodoStatus.onProgress,
-          newItem,
+          status: TodoStatus.onProgress,
+          item: newItem,
         );
       case TodoStatus.done:
-        result = await toDoRepository.updateItem(TodoStatus.done, newItem);
+        result = await toDoRepository.updateItem(
+          status: TodoStatus.done,
+          item: newItem,
+        );
     }
 
     switch (result) {
@@ -142,7 +156,7 @@ class HomeViewModel extends ChangeNotifier {
     required TodoStatus status,
     required String id,
   }) async {
-    final result = await toDoRepository.deleteItem(status, id);
+    final result = await toDoRepository.deleteItem(status: status, id: id);
     switch (result) {
       case Ok():
         _log.fine('Item ($id) deleted');
@@ -167,10 +181,10 @@ class HomeViewModel extends ChangeNotifier {
     int newIndex,
   ) async {
     final result = await toDoRepository.moveItem(
-      item.id,
-      moveFrom,
-      moveTo,
-      newIndex,
+      id: item.id,
+      moveFrom: moveFrom,
+      moveTo: moveTo,
+      newIndex: newIndex,
     );
     switch (result) {
       case Ok():
